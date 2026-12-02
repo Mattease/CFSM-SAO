@@ -464,3 +464,52 @@ describe("withLiveLatency", () => {
     expect(withLiveLatency(item, null, 1)).toBe(item);
   });
 });
+
+describe("buildPingBuckets 短洞桥接", () => {
+  const STEP_MS = 6 * MINUTE_MS;
+  const WINDOW_MS = 20 * STEP_MS;
+
+  // 钉死 2 小时窗口、20 格、样本每 6 分钟一个（与后端窗口同节奏）。
+  // step k 的样本在 windowStart + (k+1)*6 分钟处，ct 用 100+k 便于认值。
+  function samplesOmitting(omitted: number[]): PingLiveSample[] {
+    const out: PingLiveSample[] = [];
+    for (let k = 0; k < 20; k += 1) {
+      if (omitted.includes(k)) continue;
+      out.push({
+        time: NOW - WINDOW_MS + (k + 1) * STEP_MS,
+        ping: { ...EMPTY_CARRIER_PING, ct: 100 + k, lossCt: 0 },
+      });
+    }
+    return out;
+  }
+
+  function bucketsOf(samples: PingLiveSample[]) {
+    return buildPingBuckets(
+      buildPingOverviewItem("node-a", 1, samples),
+      20,
+      NOW,
+      null,
+      WINDOW_MS,
+    );
+  }
+
+  it("bridges a two-cell hole flanked by data, holding the left value", () => {
+    // 连缺 3 个样本：前一个样本的延续只够盖住后面第一格，中间空出 2 格。
+    const buckets = bucketsOf(samplesOmitting([9, 10, 11]));
+    expect(buckets).toHaveLength(20);
+    expect(buckets.every((bucket) => bucket.value !== null)).toBe(true);
+    // 空格（第 11、12 格）沿用左侧第 10 格的值（样本 step 8 的 ct=108）。
+    expect(buckets[10]?.value).toBe(108);
+    expect(buckets[11]?.value).toBe(108);
+    expect(buckets[12]?.value).toBe(108);
+    expect(buckets[11]?.total).toBeGreaterThan(0);
+    // 右侧恢复成样本自己的值，不是桥接值。
+    expect(buckets[13]?.value).toBe(112);
+  });
+
+  it("leaves a three-cell hole empty — that is a real gap, not a sampling miss", () => {
+    const buckets = bucketsOf(samplesOmitting([9, 10, 11, 12]));
+    const empty = buckets.filter((bucket) => bucket.value === null);
+    expect(empty.map((bucket) => bucket.index)).toEqual([11, 12, 13]);
+  });
+});

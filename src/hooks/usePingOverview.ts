@@ -646,7 +646,7 @@ export function buildPingBuckets(
     addSampleToBucket(bucketIndex, sample);
   }
 
-  return Array.from({ length: resolvedCount }, (_, index) => {
+  const buckets: PingOverviewBucket[] = Array.from({ length: resolvedCount }, (_, index) => {
     const startAt = windowStart + index * bucketMs;
     const endAt = startAt + bucketMs;
     const total = totals[index];
@@ -668,6 +668,43 @@ export function buildPingBuckets(
       offline: offlineAt != null && startAt >= offlineAt,
     };
   });
+
+  // 短洞桥接：被左右有数据的格子夹住、长度 ≤2 的空格，多半是采样相位错位或实时流
+  // 短暂卡顿漏掉的格子，不是真断档（真断档时节点状态和更新时间会先翻离线）。
+  // 用前一格的值延续，与上面的 sample-and-hold 同一口径；边缘的空格（数据起步晚、
+  // 或掉线前沿）不动，离线格不参与桥接、也不被桥接。
+  for (let index = 0; index < buckets.length; index += 1) {
+    const bucket = buckets[index]!;
+    if (bucket.total > 0 || bucket.offline) continue;
+    let runEnd = index;
+    while (
+      runEnd + 1 < buckets.length &&
+      buckets[runEnd + 1]!.total === 0 &&
+      !buckets[runEnd + 1]!.offline
+    ) {
+      runEnd += 1;
+    }
+    const left = index > 0 ? buckets[index - 1] : undefined;
+    const right = runEnd + 1 < buckets.length ? buckets[runEnd + 1] : undefined;
+    if (
+      left && right &&
+      left.total > 0 && right.total > 0 &&
+      runEnd - index + 1 <= 2
+    ) {
+      for (let fill = index; fill <= runEnd; fill += 1) {
+        buckets[fill] = {
+          ...buckets[fill]!,
+          value: left.value,
+          loss: left.loss,
+          total: left.total,
+          lost: left.lost,
+        };
+      }
+    }
+    index = runEnd;
+  }
+
+  return buckets;
 }
 
 export function usePingBuckets(
