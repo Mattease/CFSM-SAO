@@ -112,17 +112,27 @@ export function formatCompactNumber(
   return b >= 100 ? `${Math.round(b)}B` : `${trimFixed(b, 1)}B`;
 }
 
-export function formatBytes(n: number | undefined | null): string {
+export function formatBytes(n: number | undefined | null, base = 1024): string {
   if (!n || n < 0 || !Number.isFinite(n)) return "0 B";
   let idx = 0;
   let v = n;
-  while (v >= 1024 && idx < UNITS.length - 1) {
-    v /= 1024;
+  while (v >= base && idx < UNITS.length - 1) {
+    v /= base;
     idx += 1;
   }
   if (idx === 0) return `${Math.round(v)} ${UNITS[idx]}`;
   const dec = v >= 100 ? 0 : v >= 10 ? 1 : 2;
   return `${v.toFixed(dec)} ${UNITS[idx]}`;
+}
+
+/** 逐台流量计量单位：'gb' = 十进制(1000)，其余（含未设置）= 二进制(1024，历史默认）。 */
+export function trafficFormatBase(unit: unknown): number {
+  return String(unit ?? "").trim().toLowerCase() === "gb" ? 1000 : 1024;
+}
+
+/** 按节点流量单位格式化流量总量（月流量/累计流量/配额），与商家计费口径对齐。 */
+export function formatTrafficBytes(n: number | undefined | null, unit: unknown): string {
+  return formatBytes(n, trafficFormatBase(unit));
 }
 
 /** 只显示时分（固定北京时间），用于峰值时间、更新时间等场景。 */

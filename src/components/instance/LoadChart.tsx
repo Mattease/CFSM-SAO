@@ -30,7 +30,7 @@ import {
   fillMissingMetricPoints,
   interpolateMetricGaps,
 } from "./chartData";
-import { formatByteRateLabel, formatBytes, formatTrafficRateLabel } from "@/utils/format";
+import { formatByteRateLabel, formatBytes, formatTrafficBytes, formatTrafficRateLabel } from "@/utils/format";
 import { historyChartRangeSeconds, historyCoverageLabel } from "@/utils/historyRange";
 import { resolveLoadRecordTotals } from "@/utils/loadMetrics";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -732,8 +732,8 @@ export function LoadChart({
           }
           note={
             <span className="instance-overview-multi">
-              <span className="inline-flex items-center gap-1"><ArrowDown size={11} />{isRealtime && node ? formatBytes(node.trafficDown) : latestHistoryRecord ? formatBytes(latestHistoryRecord.net_total_down ?? 0) : "—"}</span>
-              <span className="inline-flex items-center gap-1"><ArrowUp size={11} />{isRealtime && node ? formatBytes(node.trafficUp) : latestHistoryRecord ? formatBytes(latestHistoryRecord.net_total_up ?? 0) : "—"}</span>
+              <span className="inline-flex items-center gap-1"><ArrowDown size={11} />{isRealtime && node ? formatTrafficBytes(node.trafficDown, meta?.traffic_unit) : latestHistoryRecord ? formatTrafficBytes(latestHistoryRecord.net_total_down ?? 0, meta?.traffic_unit) : "—"}</span>
+              <span className="inline-flex items-center gap-1"><ArrowUp size={11} />{isRealtime && node ? formatTrafficBytes(node.trafficUp, meta?.traffic_unit) : latestHistoryRecord ? formatTrafficBytes(latestHistoryRecord.net_total_up ?? 0, meta?.traffic_unit) : "—"}</span>
             </span>
           }
           points={points}

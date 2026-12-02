@@ -20,7 +20,7 @@ import { useNodeCardModel } from "@/hooks/useNodeCardModel";
 import { usePreferences } from "@/hooks/usePreferences";
 import { useMetricColorsVersion } from "@/hooks/useMetricColors";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
-import { formatBytes } from "@/utils/format";
+import { formatBytes, formatTrafficBytes } from "@/utils/format";
 import {
   buildTrafficQuotaSegmentColors,
   speedRateColor,
@@ -409,7 +409,7 @@ function NodeTrafficSection({
         direction="上行"
         totalLabel="出站"
         rate={upRate}
-        total={formatBytes(node.trafficUp)}
+        total={formatTrafficBytes(node.trafficUp, node.traffic_unit)}
         samples={trafficTrend.up}
         live={isOnline}
         active={node.netUp > 0}
@@ -421,7 +421,7 @@ function NodeTrafficSection({
         direction="下行"
         totalLabel="入站"
         rate={downRate}
-        total={formatBytes(node.trafficDown)}
+        total={formatTrafficBytes(node.trafficDown, node.traffic_unit)}
         samples={trafficTrend.down}
         live={isOnline}
         active={node.netDown > 0}

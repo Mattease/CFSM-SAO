@@ -228,11 +228,19 @@ export function gpuUsagePercent(entries: GpuEntry[]): number {
   return Math.max(...values);
 }
 
+const GB_DECIMAL = 1000 * 1000 * 1000;
+
+/** 逐台流量计量单位归一化：'gb' = 十进制，其余（含未设置）= 'gib' 二进制（历史默认）。 */
+export function normalizeTrafficUnit(value: unknown): string {
+  return String(value ?? "").trim().toLowerCase() === "gb" ? "gb" : "gib";
+}
+
 /**
  * 配额单位是 GB（后台输入框即以 GB 计）。为兼容手填的 `"1TB"` 这类值，
- * 带单位后缀时按后缀换算。
+ * 带单位后缀时按后缀换算。无后缀/G 后缀时按节点计量单位换算：
+ * 'gb' 机器按十进制 1000³，其余按 GiB 1024³。
  */
-export function parseTrafficLimitBytes(value: unknown): number {
+export function parseTrafficLimitBytes(value: unknown, unit?: unknown): number {
   const raw = String(value ?? "").trim();
   if (!raw) return 0;
   const match = raw.match(/^(-?[\d.]+)\s*([a-zA-Z]*)$/);
@@ -245,7 +253,7 @@ export function parseTrafficLimitBytes(value: unknown): number {
     case "g":
     case "gb":
     case "gib":
-      return amount * GIB;
+      return amount * (normalizeTrafficUnit(unit) === "gb" ? GB_DECIMAL : GIB);
     case "t":
     case "tb":
     case "tib":
@@ -328,8 +336,9 @@ export function toNodeInfo(server: CfsmServer): NodeInfo {
     tags: server.tags,
     // note 是管理端内部字段，公共接口不返回。
     public_remark: "",
-    traffic_limit: parseTrafficLimitBytes(server.traffic_limit),
+    traffic_limit: parseTrafficLimitBytes(server.traffic_limit, server.traffic_unit),
     traffic_limit_type: normalizeTrafficCalcType(server.traffic_calc_type),
+    traffic_unit: normalizeTrafficUnit(server.traffic_unit),
     traffic_reset_day: server.reset_day,
     report_interval: server.report_interval,
     agent_version: server.agent_version,

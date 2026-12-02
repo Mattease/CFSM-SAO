@@ -114,6 +114,7 @@ export const CfsmServerSchema = z
     expire_date: looseString.default(""),
     traffic_limit: looseString.default(""),
     traffic_calc_type: looseString.default(""),
+    traffic_unit: looseString.default(""),
     reset_day: looseNumber.default(0),
     report_interval: looseNumber.default(0),
     is_hidden: looseString.default("0"),
@@ -388,6 +389,8 @@ export interface NodeInfo {
   traffic_limit: number;
   /** 归一化后的配额口径：sum / up / down / max。 */
   traffic_limit_type: string;
+  /** 流量计量单位：'gb' = 十进制 GB(1000³)，'gib' = 二进制 GiB(1024³，默认）。 */
+  traffic_unit: string;
   /** 每月流量重置日（1–31），0 表示未设置。 */
   traffic_reset_day: number;
   /** 探针上报间隔，秒。 */

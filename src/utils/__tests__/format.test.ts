@@ -6,6 +6,7 @@ import {
   formatClockTime,
   formatCompactNumber,
   formatExpireDays,
+  formatTrafficBytes,
   formatTrafficRateLabel,
   formatUptimeDays,
   getExpireDaysRemaining,
@@ -40,6 +41,21 @@ describe("formatBytes", () => {
     expect(formatBytes(MB)).toBe("1.00 MB");
     expect(formatBytes(100 * MB)).toBe("100 MB");
     expect(formatBytes(2.5 * GB)).toBe("2.50 GB");
+  });
+});
+
+describe("formatTrafficBytes", () => {
+  it("uses decimal (1000-based) units for 'gb' nodes", () => {
+    expect(formatTrafficBytes(1000 * 1000 * 1000, "gb")).toBe("1.00 GB");
+    expect(formatTrafficBytes(23.59 * 1000 * 1000 * 1000, "gb")).toBe("23.6 GB");
+    expect(formatTrafficBytes(999, "gb")).toBe("999 B");
+  });
+
+  it("keeps binary (1024-based) units for 'gib' / unset nodes", () => {
+    expect(formatTrafficBytes(1024 * 1024 * 1024, "gib")).toBe("1.00 GB");
+    expect(formatTrafficBytes(1024 * 1024 * 1024, "")).toBe("1.00 GB");
+    expect(formatTrafficBytes(1024 * 1024 * 1024, undefined)).toBe("1.00 GB");
+    expect(formatTrafficBytes(0, "gb")).toBe("0 B");
   });
 });
 

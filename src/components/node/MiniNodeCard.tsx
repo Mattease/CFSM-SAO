@@ -29,7 +29,7 @@ import {
   pingEmptyLabels,
 } from "./nodeCardShared";
 import { formatHealthBucketTooltip } from "./pingBucketText";
-import { formatBytes, type ByteRateDisplay } from "@/utils/format";
+import { formatTrafficBytes, type ByteRateDisplay } from "@/utils/format";
 import type { NodeInfo, NodeMetrics, PingOverviewItem, PingOverviewBucket } from "@/types/cfsm";
 
 // 迷你卡固定为巡检布局，不跟随紧凑卡的可选指标开关；数据仍走共享模型。
@@ -248,12 +248,12 @@ function MiniFlow({
       <div className="mini-node-flow-group" aria-label="累计流量">
         <MiniFlowRow
           icon={<ArrowUp size={12} strokeWidth={2.2} />}
-          value={formatBytes(node.trafficUp)}
+          value={formatTrafficBytes(node.trafficUp, node.traffic_unit)}
           title="累计上行"
         />
         <MiniFlowRow
           icon={<ArrowDown size={12} strokeWidth={2.2} />}
-          value={formatBytes(node.trafficDown)}
+          value={formatTrafficBytes(node.trafficDown, node.traffic_unit)}
           title="累计下行"
         />
       </div>

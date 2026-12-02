@@ -134,6 +134,14 @@ describe("parseTrafficLimitBytes", () => {
     expect(parseTrafficLimitBytes("0")).toBe(0);
     expect(parseTrafficLimitBytes("abc")).toBe(0);
   });
+
+  it("uses decimal GB for nodes whose traffic_unit is 'gb'", () => {
+    expect(parseTrafficLimitBytes("500", "gb")).toBe(500 * 1000 * 1000 * 1000);
+    expect(parseTrafficLimitBytes("500", "gib")).toBe(500 * GIB);
+    expect(parseTrafficLimitBytes("500", "")).toBe(500 * GIB);
+    // 显式容量后缀不受节点单位影响
+    expect(parseTrafficLimitBytes("1TB", "gb")).toBe(1024 * GIB);
+  });
 });
 
 describe("normalizeTrafficCalcType", () => {

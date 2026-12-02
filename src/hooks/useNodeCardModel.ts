@@ -18,9 +18,9 @@ import type { HomepagePingDisplayLine, HomepagePingLine } from "@/types/cfsm";
 import { formatRenewalPrice } from "@/utils/billing";
 import { getExpireTextColor } from "@/utils/expireStatus";
 import {
-  formatBytes,
   formatByteRate,
   formatExpireDays,
+  formatTrafficBytes,
   formatUptimeDays,
   joinDisplayParts,
   parseTags,
@@ -270,17 +270,17 @@ export function useNodeCardModel(
       metrics.trafficDownMonthly,
       meta.traffic_limit,
     );
-    const trafficUsedLabel = formatBytes(trafficUsage.used);
+    const trafficUsedLabel = formatTrafficBytes(trafficUsage.used, meta.traffic_unit);
     // 不限量时渲染成 ∞，让剩余值和"已用/上限"那行与限量情况保持一致
     //（"剩余 ∞" + "2.73 GB / ∞"）。
-    const trafficLimitLabel = trafficUsage.unlimited ? "∞" : formatBytes(trafficUsage.limit);
+    const trafficLimitLabel = trafficUsage.unlimited ? "∞" : formatTrafficBytes(trafficUsage.limit, meta.traffic_unit);
     const trafficColor = trafficUsage.unlimited
       ? "var(--status-success)"
       : trafficUsageColor(trafficUsage.fraction);
     const traffic: TrafficDisplay = {
       fraction: trafficUsage.fraction,
       color: trafficColor,
-      remainingLabel: trafficUsage.unlimited ? "∞" : formatBytes(trafficUsage.remaining),
+      remainingLabel: trafficUsage.unlimited ? "∞" : formatTrafficBytes(trafficUsage.remaining, meta.traffic_unit),
       detail: `${trafficUsedLabel} / ${trafficLimitLabel}`,
       typeLabel: trafficTypeLabel(meta.traffic_limit_type),
     };

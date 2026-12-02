@@ -4,6 +4,7 @@ import { InstanceSwitcher } from "./InstanceSwitcher";
 import {
   DISPLAY_TIME_ZONE,
   formatBytes,
+  formatTrafficBytes,
   formatUptimeDays,
 } from "@/utils/format";
 import { resolveTrafficUsage } from "@/utils/traffic";
@@ -109,7 +110,7 @@ export function InstanceDetails({
           <div className="instance-info-item is-stack">
             <span className="instance-info-label">总流量</span>
             <div className="instance-info-traffic">
-              <span className="instance-info-value">{`↑ ${formatBytes(metrics.trafficUp)} · ↓ ${formatBytes(metrics.trafficDown)}`}</span>
+              <span className="instance-info-value">{`↑ ${formatTrafficBytes(metrics.trafficUp, meta.traffic_unit)} · ↓ ${formatTrafficBytes(metrics.trafficDown, meta.traffic_unit)}`}</span>
               {meta.traffic_limit > 0 && (
                 <>
                   <div className="instance-progress-track" aria-hidden>
@@ -119,7 +120,7 @@ export function InstanceDetails({
                     />
                   </div>
                   <span className="instance-info-note">
-                    {`${formatBytes(trafficUsage.used)} / ${formatBytes(meta.traffic_limit)}`}
+                    {`${formatTrafficBytes(trafficUsage.used, meta.traffic_unit)} / ${formatTrafficBytes(meta.traffic_limit, meta.traffic_unit)}`}
                   </span>
                 </>
               )}

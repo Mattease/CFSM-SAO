@@ -8,7 +8,7 @@ import { useNodeCardModel } from "@/hooks/useNodeCardModel";
 import { usePreferences } from "@/hooks/usePreferences";
 import { useThemeSettings } from "@/hooks/useThemeSettings";
 import { useMetricColorsVersion } from "@/hooks/useMetricColors";
-import { formatBytes } from "@/utils/format";
+import { formatTrafficBytes } from "@/utils/format";
 import { speedRateColor } from "@/utils/metricTone";
 import { CanvasStrip, fillRoundedRect, safeCanvasColor } from "./CanvasStrip";
 import { LatencyBars } from "./LatencyBars";
@@ -367,8 +367,8 @@ const NodeRow = memo(function NodeRow({ uuid }: { uuid: string }) {
         title={`剩余 ${traffic.remainingLabel} · ${traffic.detail}`}
       >
         <div className="node-list-traffic-rows">
-          <StackLine icon={<ArrowUp size={11} strokeWidth={2.1} />} value={formatBytes(node.trafficUp)} />
-          <StackLine icon={<ArrowDown size={11} strokeWidth={2.1} />} value={formatBytes(node.trafficDown)} />
+          <StackLine icon={<ArrowUp size={11} strokeWidth={2.1} />} value={formatTrafficBytes(node.trafficUp, node.traffic_unit)} />
+          <StackLine icon={<ArrowDown size={11} strokeWidth={2.1} />} value={formatTrafficBytes(node.trafficDown, node.traffic_unit)} />
         </div>
         <span className="node-list-traffic-quota" style={{ color: traffic.color }}>
           {usedPct}
